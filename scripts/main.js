@@ -1,63 +1,65 @@
-function getCommputerChoice() {
-  const random = Math.floor(Math.random() * 10);
-  if (random <= 3) {
-    return 'rock';
-  } else if (random > 3 && random <= 6) {
-    return 'paper';
-  } else {
-    return 'scissor';
-  }
-}
-
-function getHumanChoice() {
-  return prompt('Rock, paper or scissor?').toLowerCase();
+function getComputerChoice() {
+  const choices = ['rock', 'paper', 'scissors'];
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 
 function playGame() {
-  let humanScore = 0;
+  let playerScore = 0;
   let computerScore = 0;
   let message = '';
 
+  const options = document.querySelectorAll('.player-options button');
+  const messageEl = document.querySelector('#message');
+  const playerScoreEl = document.querySelector('#playerScore');
+  const computerScoreEl = document.querySelector('#computerScore');
+
+  options.forEach((option) => {
+    option.addEventListener('click', (e) => {
+      if (playerScore === 5 || computerScore === 5) return;
+
+      const playerChoice = e.target.id.toLowerCase();
+      const computerChoice = getComputerChoice();
+
+      playRound(playerChoice, computerChoice);
+    });
+  });
+
+  function displayMessage(message) {
+    messageEl.textContent = message;
+  }
+
+  function updateDisplayScore() {
+    playerScoreEl.textContent = `Player Score: ${playerScore}`;
+    computerScoreEl.textContent = `Computer Score: ${computerScore}`;
+  }
+
+  function checkWinner() {
+    if (playerScore >= 5) {
+      displayMessage('Congratulations, You Win The Game!');
+    } else if (computerScore >= 5) {
+      displayMessage('Sadly, You Lose The Game!');
+    }
+  }
+
   function playRound(humanChoice, computerChoice) {
     if (humanChoice === computerChoice) {
-      message = `Draw!, both choice is ${humanChoice}`;
+      message = `Draw! Both chose ${humanChoice}`;
     } else if (
-      (humanChoice === 'rock' && computerChoice === 'scissor') ||
+      (humanChoice === 'rock' && computerChoice === 'scissors') ||
       (humanChoice === 'paper' && computerChoice === 'rock') ||
-      (humanChoice === 'scissor' && computerChoice === 'paper')
+      (humanChoice === 'scissors' && computerChoice === 'paper')
     ) {
       message = `You win!, ${humanChoice} beats ${computerChoice}`;
-      humanScore++;
+      playerScore++;
     } else {
-      message = `You lose!, ${computerChoice}  beats  ${humanChoice}`;
+      message = `You lose!, ${computerChoice} beats ${humanChoice}`;
       computerScore++;
     }
 
-    console.log(message);
-    alert(message);
+    displayMessage(message);
+    updateDisplayScore();
+    checkWinner();
   }
-
-  function getWinner() {
-    for (let i = 0; i < 5; i++) {
-      const humanSelection = getHumanChoice();
-      const computerSelection = getCommputerChoice();
-
-      playRound(humanSelection, computerSelection);
-    }
-
-    if (humanScore > computerScore) {
-      message = 'Congratulations, You Win The Game!';
-    } else if (humanScore < computerScore) {
-      message = 'Sadly, You Lose The Game!';
-    } else {
-      message = 'The Game is Draw';
-    }
-
-    console.log(message);
-    alert(message);
-  }
-
-  getWinner();
 }
 
 playGame();
